@@ -51,7 +51,7 @@
 ## ✨ Key Features
 
 - **Passport**: a two-page holographic passport deck (Travel Record + encrypted on-device Identity page) with procedural vyshyvanka-inspired country stamps, 7 rank seals, full-screen pinch/pan viewer, and one-tap PNG export.
-- **Trophies and ranks**: 35 trophies (countries, continents, flights, distance, records, firsts), XP and a rank ladder topped by Mriya, the largest aircraft ever built. Share a trophy card: it shows only the trophy, your rank and totals, never places or dates.
+- **Trophies and ranks**: 68 trophies (countries, continents, flights, distance, airlines, habits, time aloft, records, firsts), XP and a rank ladder topped by Mriya, the largest aircraft ever built. Share a trophy card: it shows only the trophy, your rank and totals, never places or dates.
 - **Remove what is wrong**: tap a country on the globe, or a stamp, and remove it if you were never there. Its flights are hidden too, you can undo it, and your choice survives a resync.
 - **Flight detection & import**: finds past flights in your Dawarich history, imports Google Takeout `.zip`/`.json` archives locally (streaming parser that discards raw GPS points), lets you search/filter flights by year, tag or edit airline/flight metadata on any flight, look up flight # + date via opt-in BYOK AeroDataBox or FlightAware, or import from bookings, boarding passes, calendars, `.ics`, or manual entry.
 - **3D globe & live tracking**: a native, fully offline globe (drag, pinch, fling, tap countries or flight arcs, accessible visited-countries list), plus opt-in live airborne tracking via free open ADS-B feeds (`adsb.lol` / `airplanes.live`). No map tiles, no third-party map servers.
@@ -83,4 +83,4 @@ Airports: [OurAirports](https://ourairports.com/data/) (public domain). Country 
 
 ## 📄 Status
 
-Active development (`v0.4.1`). Licensed under the [GNU GPL v3](LICENSE).
+Active development (`v0.4.2`). Licensed under the [GNU GPL v3](LICENSE).
