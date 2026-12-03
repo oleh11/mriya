@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,9 +55,12 @@ import androidx.compose.ui.window.DialogProperties
 import dev.mriya.data.CountryStamp
 import dev.mriya.data.Flight
 import dev.mriya.data.HolderProfile
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+
+private const val AUTO_OPEN_DELAY_MS = 900L
 
 /**
  * Interactive passport booklet with a navy/gold hardcover that swings open in 3D from the left
@@ -80,6 +84,16 @@ fun PassportDeck(
     val scope = rememberCoroutineScope()
     var opened by rememberSaveable { mutableStateOf(false) }
     var fullScreenPage by remember { mutableStateOf<Int?>(null) }
+
+    // The cover shows briefly, then swings open by itself. Only once: closing it again sticks.
+    var autoOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!autoOpened) {
+            delay(AUTO_OPEN_DELAY_MS)
+            opened = true
+            autoOpened = true
+        }
+    }
 
     val openProgress by animateFloatAsState(
         targetValue = if (opened) 1f else 0f,

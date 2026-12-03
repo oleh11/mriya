@@ -83,4 +83,4 @@ Airports: [OurAirports](https://ourairports.com/data/) (public domain). Country 
 
 ## 📄 Status
 
-Active development (`v0.4.2`). Licensed under the [GNU GPL v3](LICENSE).
+Active development (`v0.4.3`). Licensed under the [GNU GPL v3](LICENSE).

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.mriya.domain.YearFilter
 import dev.mriya.R
 import dev.mriya.data.Flight
 import java.time.Instant
@@ -331,8 +332,8 @@ private fun PassportScreen(ui: UiState, onRemove: (dev.mriya.data.CountryStamp) 
     val years = (flights.map { year(it.departTs) } + allStamps.flatMap { s -> s.days.mapNotNull { it.take(4).toIntOrNull() } })
         .distinct().sortedDescending()
     var openStamp by remember { mutableStateOf<dev.mriya.data.CountryStamp?>(null) }
-    var choice by rememberSaveable { mutableIntStateOf(-1) } // -1 = latest year (default), 0 = all time
-    val selected: Int? = when { choice == 0 -> null; choice in years -> choice; else -> years.firstOrNull() }
+    var choice by rememberSaveable { mutableIntStateOf(YearFilter.DEFAULT) }
+    val selected = YearFilter.selected(choice, years, currentYear())
     val stamps = if (selected == null) allStamps else allStamps.filter { s -> s.days.any { it.startsWith("$selected-") } }
 
     LazyVerticalGrid(
@@ -342,10 +343,7 @@ private fun PassportScreen(ui: UiState, onRemove: (dev.mriya.data.CountryStamp) 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(2) }) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(years) { y -> Chip("$y", Modifier.clickable { choice = y }, selected = selected == y) }
-                item { Chip("All time", Modifier.clickable { choice = 0 }, selected = selected == null) }
-            }
+            YearChips(years, selected) { choice = it }
         }
         item(span = { GridItemSpan(2) }) { PassportDeck(selected, allStamps, flights, ui.profile, ui.profilePhoto?.bytes) }
         item(span = { GridItemSpan(2) }) { SectionLabel("Stamps", "${stamps.size} countries") }
@@ -661,19 +659,15 @@ private fun RemoveCountryDialog(name: String, onConfirm: () -> Unit, onDismiss: 
 @Composable
 private fun StatsScreen(ui: UiState) {
     val allFlights = ui.data.flights.filter { !it.dismissed }
-    var selectedYear by rememberSaveable { mutableStateOf<Int?>(null) }
-    val yearsAvailable = allFlights.map { year(it.departTs) }.distinct().sortedDescending()
-    val activeYear = selectedYear?.takeIf { it in yearsAvailable }
+    var choice by rememberSaveable { mutableIntStateOf(YearFilter.DEFAULT) }
+    val yearsAvailable = (allFlights.map { year(it.departTs) } + ui.data.stamps.values.flatMap { s -> s.days.mapNotNull { it.take(4).toIntOrNull() } })
+        .distinct().sortedDescending()
+    val activeYear = YearFilter.selected(choice, yearsAvailable, currentYear())
     val flights = if (activeYear == null) allFlights else allFlights.filter { year(it.departTs) == activeYear }
     val stampsInScope = if (activeYear == null) ui.data.stamps.values.toList() else ui.data.stamps.values.filter { s -> s.days.any { it.startsWith("$activeYear-") } }
     val byYear = flights.groupBy { year(it.departTs) }.toSortedMap(reverseOrder())
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (yearsAvailable.size > 1) item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { Chip("All years", Modifier.clickable { selectedYear = null }, selected = activeYear == null) }
-                items(yearsAvailable) { y -> Chip("$y", Modifier.clickable { selectedYear = if (activeYear == y) null else y }, selected = activeYear == y) }
-            }
-        }
+        if (yearsAvailable.isNotEmpty()) item { YearChips(yearsAvailable, activeYear) { choice = it } }
         item {
             MriyaCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp)) {
@@ -708,6 +702,19 @@ private fun StatsScreen(ui: UiState) {
         }
     }
 }
+
+/** Years scroll on the left; "All time" stays pinned on the right. */
+@Composable
+private fun YearChips(years: List<Int>, selected: Int?, onChoose: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(years) { y -> Chip("$y", Modifier.clickable { onChoose(y) }, selected = selected == y) }
+        }
+        Chip("All time", Modifier.clickable { onChoose(YearFilter.ALL_TIME) }, selected = selected == null)
+    }
+}
+
+private fun currentYear() = java.time.Year.now().value
 
 @Composable
 private fun Empty(msg: String) = Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
